@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Untitled</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מערכת הפועל - שאלון 14371</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Assistant', sans-serif;
+            background: linear-gradient(135deg, #fdfcfb 0%, #e2d1c3 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            padding: 10px;
+        }
+        .card {
+            background: white;
+            border-radius: 1.5rem;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+            max-width: 800px;
+            width: 100%;
+            padding: 2.5rem;
+        }
+        .option-btn {
+            transition: all 0.2s ease;
+            border: 2px solid #f3f4f6;
+            text-align: right;
+            position: relative;
+            overflow: hidden;
+        }
+        .option-btn:hover:not(:disabled) {
+            border-color: #f59e0b;
+            background-color: #fffbeb;
+            transform: translateY(-2px);
+        }
+        .correct {
+            background-color: #059669 !important;
+            color: white !important;
+            border-color: #047857 !important;
+        }
+        .wrong {
+            background-color: #dc2626 !important;
+            color: white !important;
+            border-color: #b91c1c !important;
+        }
+        .progress-inner {
+            height: 100%;
+            background: linear-gradient(90deg, #f59e0b, #d97706);
+            transition: width 0.4s ease;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card" id="game-container">
+    <div id="start-screen" class="text-center">
+        <h1 class="text-4xl font-bold text-amber-700 mb-4">מערכת הפועל ואוצר מילים</h1>
+        <p class="text-lg text-gray-600 mb-2">הכנה לשאלון 14371</p>
+        <p class="text-md text-gray-500 mb-8 font-medium">בניינים, גזרות והטיות של הפעלים מהרשימה של היאם טרביה.</p>
+        <button onclick="startGame()" class="bg-amber-600 hover:bg-amber-700 text-white font-bold py-3 px-10 rounded-full text-xl shadow-lg transition transform hover:scale-105">
+            התחל בתרגול
+        </button>
+    </div>
+
+    <div id="game-screen" class="hidden">
+        <div class="flex justify-between items-center mb-4">
+            <span id="score-display" class="font-bold text-amber-600 text-lg">ניקוד: 0</span>
+            <span id="progress-text" class="text-sm text-gray-500 font-medium"></span>
+        </div>
+        <div class="h-3 bg-gray-100 rounded-full mb-8 overflow-hidden">
+            <div id="progress-fill" class="progress-inner"></div>
+        </div>
+
+        <div class="mb-10 min-h-[140px] flex flex-col items-center justify-center">
+            <div id="category-tag" class="bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1 rounded-full mb-4 uppercase tracking-wider"></div>
+            <h2 id="question-text" class="text-2xl font-semibold text-gray-800 leading-relaxed text-center px-4"></h2>
+        </div>
+
+        <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+        <div id="feedback" class="mt-8 text-center font-bold text-lg min-h-[2.5rem]"></div>
+        
+        <div class="mt-8 flex justify-center">
+            <button id="next-btn" onclick="nextQuestion()" class="hidden bg-amber-800 text-white px-8 py-3 rounded-xl hover:bg-black transition shadow-md font-bold">
+                לשאלה הבאה
+            </button>
+        </div>
+    </div>
+
+    <div id="end-screen" class="hidden text-center">
+        <div class="text-6xl mb-6">🎯</div>
+        <h2 class="text-3xl font-bold text-amber-700 mb-4">סיכום התרגול</h2>
+        <p id="final-score-text" class="text-xl mb-6 text-gray-700"></p>
+        <div id="rank-text" class="text-2xl font-bold mb-10 text-amber-600"></div>
+        <button onclick="resetGame()" class="bg-amber-600 hover:bg-amber-700 text-white font-bold py-3 px-10 rounded-full text-lg shadow-lg transition">
+            תרגול חוזר
+        </button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        {
+            category: "זיהוי בניין",
+            question: "באיזה בניין נמצא הפועל במשפט: 'השר הורה **לאכוף** את התקנות החדשות'?",
+            options: ["פעל (קל)", "נפעל", "הפעיל", "פיעל"],
+            correct: 0,
+            explanation: "לֶאֱכֹף הוא שם פועל בבניין פעל (שורש א.כ.ף)."
+        },
+        {
+            category: "הטיית פועל",
+            question: "כיצד נאמר 'הוא (בעבר)' עבור השורש ג.ש.ם בבניין הפעיל?",
+            options: ["גִּשֵּׁם", "נִגְשַׁם", "הִגְשִׁים", "הִתְגַּשֵּׁם"],
+            correct: 2,
+            explanation: "הִגְשִׁים הוא הפועל בעבר, בניין הפעיל."
+        },
+        {
+            category: "שורש ומשמעות",
+            question: "מהו השורש של הפועל **הִפְלִיג** במשפט: 'הספינה הִפְלִיגָה למרחקים'?",
+            options: ["פ.ל.ג", "נ.פ.ל", "פ.ל.ל", "ג.ל.פ"],
+            correct: 0,
+            explanation: "השורש הוא פ.ל.ג, בניין הפעיל."
+        },
+        {
+            category: "זיהוי בניין",
+            question: "באיזה בניין נמצא הפועל **הִצְטַבֵּר**?",
+            options: ["התפעל", "נפעל", "הפעיל", "פועל (סביל)"],
+            correct: 0,
+            explanation: "הִצְטַבֵּר הוא בניין התפעל (עם שיכול עיצורים צ-ת)."
+        },
+        {
+            category: "הטיית פועל",
+            question: "הפוך את הפועל **הִתְעַלֵּם** לעתיד (גוף נסתר - הוא):",
+            options: ["יִתְעַלֵּם", "יִתְעַלְּמוּ", "תִּתְעַלֵּם", "נִתְעַלֵּם"],
+            correct: 0,
+            explanation: "הוא בעתיד - יִתְעַלֵּם (בניין התפעל)."
+        },
+        {
+            category: "זיהוי בניין",
+            question: "הפועל **הִרְתִּיחַ** (במשפט: הִרְתִּיחַ את המים) נמצא בבניין:",
+            options: ["פעל", "פיעל", "הפעיל", "התפעל"],
+            correct: 2,
+            explanation: "הִרְתִּיחַ הוא בניין הפעיל (שורש ר.ת.ח)."
+        },
+        {
+            category: "שם פועל",
+            question: "מהו שם הפועל של **יְיַשֵּׂם** (בבניין פיעל)?",
+            options: ["לְיַשֵּׂם", "לְהַיְשִׂים", "לְהִתְיַשֵּׂם", "לְהִנָּשֵׂם"],
+            correct: 0,
+            explanation: "בניין פיעל יוצר שם פועל בצורה לְ-יַ-שֵּׂם."
+        },
+        {
+            category: "גזרה",
+            question: "לאיזו גזרה שייך הפועל **תָּבַע**?",
+            options: ["שלמים", "נחי ל\"א", "נחי ל\"ה", "נחי פ\"נ"],
+            correct: 0,
+            explanation: "תָּבַע הוא מגזרת השלמים (ת.ב.ע)."
+        },
+        {
+            category: "משמעות ובניין",
+            question: "באיזה בניין נמצא הפועל **מֵפֵר** (במשפט: 'הוא מֵפֵר את החוק')?",
+            options: ["הפעיל", "פיעל", "פעל", "נפעל"],
+            correct: 0,
+            explanation: "מֵפֵר הוא בינוני (הווה) של בניין הפעיל, שורש פ.ר.ר (גזרת הכפולים)."
+        },
+        {
+            category: "זיהוי בניין",
+            question: "באיזה בניין נמצא הפועל **הִמָּנְעוּת** (שם פעולה)?",
+            options: ["נפעל", "הפעל", "התפעל", "פיעל"],
+            correct: 0,
+            explanation: "הִמָּנְעוּת הוא שם הפעולה של בניין נפעל (שורש מ.נ.ע)."
+        }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let answered = false;
+
+    function startGame() {
+        document.getElementById('start-screen').classList.add('hidden');
+        document.getElementById('game-screen').classList.remove('hidden');
+        showQuestion();
+    }
+
+    function showQuestion() {
+        answered = false;
+        const q = questions[currentQuestionIndex];
+        const questionText = document.getElementById('question-text');
+        const categoryTag = document.getElementById('category-tag');
+        const optionsContainer = document.getElementById('options-container');
+        const feedback = document.getElementById('feedback');
+        const nextBtn = document.getElementById('next-btn');
+
+        categoryTag.textContent = q.category;
+        questionText.textContent = q.question;
+        optionsContainer.innerHTML = '';
+        feedback.textContent = '';
+        nextBtn.classList.add('hidden');
+
+        document.getElementById('progress-text').textContent = `שאלה ${currentQuestionIndex + 1} מתוך ${questions.length}`;
+        document.getElementById('progress-fill').style.width = `${((currentQuestionIndex + 1) / questions.length) * 100}%`;
+
+        q.options.forEach((option, index) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn p-5 rounded-xl text-lg font-medium text-gray-700 bg-white shadow-sm w-full';
+            btn.textContent = option;
+            btn.onclick = () => checkAnswer(index, btn);
+            optionsContainer.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(selectedIndex, btn) {
+        if (answered) return;
+        answered = true;
+
+        const q = questions[currentQuestionIndex];
+        const feedback = document.getElementById('feedback');
+        const nextBtn = document.getElementById('next-btn');
+        const btns = document.querySelectorAll('.option-btn');
+
+        btns.forEach(b => b.disabled = true);
+
+        if (selectedIndex === q.correct) {
+            score += 10;
+            btn.classList.add('correct');
+            feedback.innerHTML = `<span class="text-emerald-600">נכון! 🌟</span>`;
+            document.getElementById('score-display').textContent = `ניקוד: ${score}`;
+        } else {
+            btn.classList.add('wrong');
+            btns[q.correct].classList.add('correct');
+            feedback.innerHTML = `<span class="text-rose-600">טעות. ${q.explanation}</span>`;
+        }
+
+        if (currentQuestionIndex < questions.length - 1) {
+            nextBtn.classList.remove('hidden');
+        } else {
+            setTimeout(endGame, 2000);
+        }
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        showQuestion();
+    }
+
+    function endGame() {
+        document.getElementById('game-screen').classList.add('hidden');
+        const endScreen = document.getElementById('end-screen');
+        endScreen.classList.remove('hidden');
+        
+        document.getElementById('final-score-text').textContent = `הצלחת ב-${score / 10} שאלות מתוך ${questions.length}`;
+        
+        let rank = "";
+        const ratio = score / (questions.length * 10);
+        if (ratio === 1) rank = "אלופי הבניינים! 🏆";
+        else if (ratio >= 0.8) rank = "עבודה מצוינת, השליטה שלכם טובה מאוד.";
+        else if (ratio >= 0.6) rank = "יפה, אך כדאי לחזור על הבניינים הסבילים.";
+        else rank = "מומלץ לתרגל שוב את נושא הפועל לקראת המבחן.";
+        
+        document.getElementById('rank-text').textContent = rank;
+    }
+
+    function resetGame() {
+        currentQuestionIndex = 0;
+        score = 0;
+        document.getElementById('score-display').textContent = `ניקוד: 0`;
+        document.getElementById('end-screen').classList.add('hidden');
+        document.getElementById('start-screen').classList.remove('hidden');
+    }
+</script>
+
+</body>
+</html>
+    
+  </body>
+  
+</html>
